@@ -1,52 +1,90 @@
+import java.sql.*;
 
-import java.util.ArrayList;
 
 public class CompanyDAO {
 
-    private ArrayList<Company> companies;
-
-    
-    public CompanyDAO() {
-        companies = new ArrayList<>();
-    }
-
-    // Add a company
+    // Add Company
     public void addCompany(Company company) {
-        companies.add(company);
-        System.out.println("Company added successfully!");
+
+        String sql = "INSERT INTO companies VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection con = DatabaseConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, company.getCompanyId());
+            ps.setString(2, company.getCompanyName());
+            ps.setString(3, company.getLocation());
+            ps.setString(4, company.getIndustry());
+            ps.setString(5, company.getEmail());
+
+            ps.executeUpdate();
+
+            System.out.println("Company added successfully!");
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
-    
+    // Display Companies
     public void displayCompanies() {
 
-        if (companies.isEmpty()) {
-            System.out.println("No companies found.");
-            return;
-        }
+        String sql = "SELECT * FROM companies";
 
-        for (Company company : companies) {
+        try (Connection con = DatabaseConnection.getConnection();
+                Statement st = con.createStatement();
+                ResultSet rs = st.executeQuery(sql)) {
 
-            System.out.println("Company ID: " + company.getCompanyId());
-            System.out.println("Company Name: " + company.getCompanyName());
-            System.out.println("Location: " + company.getLocation());
-            System.out.println("Industry: " + company.getIndustry());
-            System.out.println("Email: " + company.getEmail());
+            while (rs.next()) {
 
-            System.out.println("-------------------------");
-        }
-    }
+                System.out.println("Company ID: " +
+                        rs.getInt("company_id"));
 
-    
-    public Company getCompanyById(int companyId) {
+                System.out.println("Company Name: " +
+                        rs.getString("company_name"));
 
-        for (Company company : companies) {
+                System.out.println("Location: " +
+                        rs.getString("location"));
 
-            if (company.getCompanyId() == companyId) {
-                return company;
+                System.out.println("Industry: " +
+                        rs.getString("industry"));
+
+                System.out.println("Email: " +
+                        rs.getString("email"));
+
+                System.out.println("-------------------");
             }
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+    // Search Company By ID
+public Company getCompanyById(int companyId) {
+
+    String sql = "SELECT * FROM companies WHERE company_id = ?";
+
+    try (Connection con = DatabaseConnection.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setInt(1, companyId);
+
+        ResultSet rs = ps.executeQuery();
+
+        if (rs.next()) {
+            return new Company(
+                    rs.getInt("company_id"),
+                    rs.getString("company_name"),
+                    rs.getString("location"),
+                    rs.getString("industry"),
+                    rs.getString("email")
+            );
         }
 
-        return null;
+    } catch (SQLException e) {
+        System.out.println(e.getMessage());
     }
-}
 
+    return null;
+}
+}
