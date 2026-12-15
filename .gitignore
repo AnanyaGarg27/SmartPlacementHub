@@ -1,5 +1,10 @@
-
-out/
+# Compiled Java files
 *.class
+out/
+
+# IDE files
+.vscode/
+
+# Environment and database credentials
 .env
 db.properties
