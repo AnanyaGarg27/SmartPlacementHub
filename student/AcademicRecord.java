@@ -1,11 +1,11 @@
 
 public class AcademicRecord {
 
-    private int studentId;
-    private double cgpa;
-    private String branch;
-    private int semester;
-    private int backlogs;
+    int studentId;
+    double cgpa;
+    String branch;
+    int semester;
+    int backlogs;
 
     public AcademicRecord(int studentId, double cgpa, String branch, int semester, int backlogs) {
         this.studentId = studentId;

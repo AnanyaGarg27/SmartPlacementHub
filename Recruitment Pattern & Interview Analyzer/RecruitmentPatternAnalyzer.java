@@ -1,5 +1,4 @@
 
-
 import java.util.*;
 
 public class RecruitmentPatternAnalyzer {
@@ -47,5 +46,3 @@ public class RecruitmentPatternAnalyzer {
         System.out.println("\nMost Active Company: " + topCompany);
     }
 }
-
-
