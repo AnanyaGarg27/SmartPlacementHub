@@ -1,67 +1,88 @@
-
-import java.util.ArrayList;
+import java.sql.*;
 
 public class ApplicationService {
 
-    private ArrayList<Application> applications;
-
-  
-    public ApplicationService() {
-        applications = new ArrayList<>();
-    }
-
-   
+    // Submit Application
     public void submitApplication(Application application) {
 
-        applications.add(application);
+        String sql = "INSERT INTO applications " +
+                "(application_id, student_id, job_id, application_date, status) " +
+                "VALUES (?, ?, ?, ?, ?)";
 
-        System.out.println("Application submitted successfully!");
-    }
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-    // Update application status
-    public void updateApplicationStatus(int applicationId,
-            String newStatus) {
+            ps.setInt(1, application.getApplicationId());
+            ps.setInt(2, application.getStudentId());
+            ps.setInt(3, application.getJobId());
+            ps.setString(4, application.getApplicationDate());
+            ps.setString(5, application.getStatus());
 
-        for (Application app : applications) {
+            ps.executeUpdate();
 
-            if (app.getApplicationId() == applicationId) {
+            System.out.println("Application submitted successfully!");
 
-                app.setStatus(newStatus);
-
-                System.out.println("Application status updated!");
-                return;
-            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
         }
-
-        System.out.println("Application not found!");
     }
 
-   
+    // Update Application Status
+    public void updateApplicationStatus(int applicationId,String newStatus) {
+
+        String sql = "UPDATE applications SET status = ? " +
+                "WHERE application_id = ?";
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, newStatus);
+            ps.setInt(2, applicationId);
+
+            int rows = ps.executeUpdate();
+
+            if (rows > 0) {
+                System.out.println("Application status updated!");
+            } else {
+                System.out.println("Application not found!");
+            }
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    // Display Applications
     public void displayApplications() {
 
-        if (applications.isEmpty()) {
-            System.out.println("No applications found.");
-            return;
-        }
+        String sql = "SELECT * FROM applications";
 
-        for (Application app : applications) {
+        try (Connection con = DatabaseConnection.getConnection();
+             Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
 
-            System.out.println("Application ID: "
-                    + app.getApplicationId());
+            while (rs.next()) {
 
-            System.out.println("Student ID: "
-                    + app.getStudentId());
+                System.out.println("Application ID: " +
+                        rs.getInt("application_id"));
 
-            System.out.println("Job ID: "
-                    + app.getJobId());
+                System.out.println("Student ID: " +
+                        rs.getInt("student_id"));
 
-            System.out.println("Application Date: "
-                    + app.getApplicationDate());
+                System.out.println("Job ID: " +
+                        rs.getInt("job_id"));
 
-            System.out.println("Status: "
-                    + app.getStatus());
+                System.out.println("Application Date: " +
+                        rs.getString("application_date"));
 
-            System.out.println("-------------------------");
+                System.out.println("Status: " +
+                        rs.getString("status"));
+
+                System.out.println("-------------------------");
+            }
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
         }
     }
 }
