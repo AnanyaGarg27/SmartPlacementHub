@@ -1,50 +1,94 @@
-
-import java.util.ArrayList;
+import java.sql.*;
 
 public class JobPostingDAO {
 
-    private ArrayList<JobPosting> jobPostings;
-
-    
-    public JobPostingDAO() {
-        jobPostings = new ArrayList<>();
-    }
-
-    // Add a job posting
+    // Add Job Posting
     public void addJobPosting(JobPosting job) {
-        jobPostings.add(job);
-        System.out.println("Job posting added successfully!");
+
+        String sql = "INSERT INTO job_postings VALUES (?, ?, ?, ?, ?, ?)";
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, job.getJobId());
+            ps.setInt(2, job.getCompanyId());
+            ps.setString(3, job.getJobRole());
+            ps.setDouble(4, job.getSalary());
+            ps.setString(5, job.getJobDescription());
+            ps.setString(6, job.getDeadline());
+
+            ps.executeUpdate();
+
+            System.out.println("Job posting added successfully!");
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
-    
+    // Display Job Postings
     public void displayJobPostings() {
 
-        if (jobPostings.isEmpty()) {
-            System.out.println("No job postings found.");
-            return;
-        }
+        String sql = "SELECT * FROM job_postings";
 
-        for (JobPosting job : jobPostings) {
+        try (Connection con = DatabaseConnection.getConnection();
+             Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
 
-            System.out.println("Job ID: " + job.getJobId());
-            System.out.println("Company ID: " + job.getCompanyId());
-            System.out.println("Job Role: " + job.getJobRole());
-            System.out.println("Salary: " + job.getSalary());
-            System.out.println("Job Description: " + job.getJobDescription());
-            System.out.println("Deadline: " + job.getDeadline());
+            while (rs.next()) {
 
-            System.out.println("-------------------------");
+                System.out.println("Job ID: " +
+                        rs.getInt("job_id"));
+
+                System.out.println("Company ID: " +
+                        rs.getInt("company_id"));
+
+                System.out.println("Job Role: " +
+                        rs.getString("job_role"));
+
+                System.out.println("Salary: " +
+                        rs.getDouble("salary"));
+
+                System.out.println("Description: " +
+                        rs.getString("job_description"));
+
+                System.out.println("Deadline: " +
+                        rs.getString("deadline"));
+
+                System.out.println("-------------------");
+            }
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
         }
     }
 
-   
+    // Search Job By ID
     public JobPosting getJobById(int jobId) {
 
-        for (JobPosting job : jobPostings) {
+        String sql = "SELECT * FROM job_postings WHERE job_id = ?";
 
-            if (job.getJobId() == jobId) {
-                return job;
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, jobId);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+
+                return new JobPosting(
+                        rs.getInt("job_id"),
+                        rs.getInt("company_id"),
+                        rs.getString("job_role"),
+                        rs.getDouble("salary"),
+                        rs.getString("job_description"),
+                        rs.getString("deadline")
+                );
             }
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
         }
 
         return null;
