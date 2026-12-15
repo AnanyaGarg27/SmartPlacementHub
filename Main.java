@@ -1,5 +1,8 @@
+
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 public class Main {
 
@@ -22,6 +25,15 @@ public class Main {
     static PlacementReport placementReport = new PlacementReport();
 
     public static void main(String[] args) {
+
+        // Check MySQL database connection
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            System.out.println("MySQL Database connected successfully!");
+        } catch (SQLException e) {
+            System.out.println("Database connection failed!");
+            System.out.println(e.getMessage());
+            return;
+        }
 
         int choice;
 
@@ -47,6 +59,7 @@ public class Main {
             System.out.println("17. Analyze Recruitment Patterns");
             System.out.println("18. Check Placement Eligibility");
             System.out.println("19. Generate Placement Report");
+            System.out.println("20. Run Multithreaded Analysis");
             System.out.println("0. Exit");
 
             System.out.print("Enter your choice: ");
@@ -116,12 +129,12 @@ public class Main {
 
                 case 16:
                     performanceAnalyzer.displayPerformance(
-                        interviewManager.getAllExperiences());
+                            interviewManager.getAllExperiences());
                     break;
 
                 case 17:
                     patternAnalyzer.displayRecruitmentPatterns(
-                        recruitmentManager.getAllDrives());
+                            recruitmentManager.getAllDrives());
                     break;
 
                 case 18:
@@ -130,12 +143,17 @@ public class Main {
 
                 case 19:
                     placementReport.displayReport(
-                        recruitmentManager.getAllDrives(),
-                        interviewManager.getAllExperiences());
+                            recruitmentManager.getAllDrives(),
+                            interviewManager.getAllExperiences());
+                    break;
+
+                case 20:
+                    runMultithreadedAnalysis();
                     break;
 
                 case 0:
-                    System.out.println("Thank you for using Smart Placement Hub!");
+                    System.out.println(
+                            "Thank you for using Smart Placement Hub!");
                     break;
 
                 default:
@@ -206,9 +224,11 @@ public class Main {
         Company company =
                 new Company(id, name, location, industry, email);
 
-        companyDAO.addCompany(company);
-
-        System.out.println("Company added successfully!");
+        if (companyDAO.addCompany(company)) {
+            System.out.println("Company added successfully!");
+        } else {
+            System.out.println("Company could not be added!");
+        }
     }
 
     // 4. Add Job Posting
@@ -236,9 +256,11 @@ public class Main {
                 jobId, companyId, role,
                 salary, description, deadline);
 
-        jobPostingDAO.addJobPosting(job);
-
-        System.out.println("Job added successfully!");
+        if (jobPostingDAO.addJobPosting(job)) {
+            System.out.println("Job added successfully!");
+        } else {
+            System.out.println("Job could not be added!");
+        }
     }
 
     // 5. Apply for Job
@@ -333,7 +355,7 @@ public class Main {
 
         InterviewExperience experience =
                 new InterviewExperience(
-                    id, studentId, driveId, feedback, result);
+                        id, studentId, driveId, feedback, result);
 
         interviewManager.addInterviewExperience(experience);
     }
@@ -367,7 +389,7 @@ public class Main {
 
         EligibilityCriteria criteria =
                 new EligibilityCriteria(
-                    minimumCgpa, allowedBranches, maximumBacklogs);
+                        minimumCgpa, allowedBranches, maximumBacklogs);
 
         EligibilityChecker checker = new EligibilityChecker();
 
@@ -389,5 +411,17 @@ public class Main {
 
         System.out.println(
                 "Prediction Level: " + predictor.getPrediction(score));
+    }
+
+    // 11. Multithreaded Analysis
+    static void runMultithreadedAnalysis() {
+
+        System.out.println("\nStarting parallel analysis...");
+
+        MultithreadingDemo.runParallelAnalysis(
+                recruitmentManager.getAllDrives(),
+                interviewManager.getAllExperiences());
+
+        System.out.println("Parallel analysis completed!");
     }
 }
