@@ -1,13 +1,30 @@
 
 import java.sql.*;
+import java.util.Properties;
+import java.io.FileInputStream;
+import java.io.IOException;
 
 public class CreateDatabase {
 
     public static void main(String[] args) {
 
-        String url = "jdbc:mysql://localhost:3306/";
-        String username = "root";
-        String password = "123456";
+       Properties properties = new Properties();
+
+try (FileInputStream file = new FileInputStream("db.properties")) {
+    properties.load(file);
+} catch (IOException e) {
+    System.out.println("Database configuration file not found!");
+    return;
+}
+
+String url = properties.getProperty("db.url");
+String username = properties.getProperty("db.username");
+String password = properties.getProperty("db.password");
+
+if (url == null || username == null || password == null) {
+    System.out.println("Please check db.properties. Required details are missing!");
+    return;
+}
 
         try {
             // Connect to MySQL
