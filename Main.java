@@ -184,11 +184,14 @@ public class Main {
         StudentValidator validator = new StudentValidator();
 
         if (validator.validateStudent(student)) {
-            studentService.registerStudent(student);
-            System.out.println("Student registered successfully!");
-        } else {
-            System.out.println("Invalid student details!");
-        }
+    if (studentService.registerStudent(student)) {
+        System.out.println("Student registered successfully!");
+    } else {
+        System.out.println("Student registration failed!");
+    }
+} else {
+    System.out.println("Invalid student details!");
+}
     }
 
     // 2. View Students
