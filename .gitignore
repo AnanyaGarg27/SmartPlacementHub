@@ -8,3 +8,4 @@ out/
 # Environment and database credentials
 .env
 db.properties
+db.properties
