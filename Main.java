@@ -1,4 +1,3 @@
-
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.sql.Connection;
@@ -224,11 +223,8 @@ public class Main {
         Company company =
                 new Company(id, name, location, industry, email);
 
-        if (companyDAO.addCompany(company)) {
-            System.out.println("Company added successfully!");
-        } else {
-            System.out.println("Company could not be added!");
-        }
+        companyDAO.addCompany(company);
+           
     }
 
     // 4. Add Job Posting
@@ -256,11 +252,8 @@ public class Main {
                 jobId, companyId, role,
                 salary, description, deadline);
 
-        if (jobPostingDAO.addJobPosting(job)) {
-            System.out.println("Job added successfully!");
-        } else {
-            System.out.println("Job could not be added!");
-        }
+        jobPostingDAO.addJobPosting(job);
+          
     }
 
     // 5. Apply for Job
@@ -416,12 +409,10 @@ public class Main {
     // 11. Multithreaded Analysis
     static void runMultithreadedAnalysis() {
 
-        System.out.println("\nStarting parallel analysis...");
+    System.out.println("\nStarting parallel analysis...");
 
-        MultithreadingDemo.runParallelAnalysis(
-                recruitmentManager.getAllDrives(),
-                interviewManager.getAllExperiences());
+    MultithreadingDemo.runAnalysis();
 
-        System.out.println("Parallel analysis completed!");
-    }
+    System.out.println("Parallel analysis completed!");
+}
 }
