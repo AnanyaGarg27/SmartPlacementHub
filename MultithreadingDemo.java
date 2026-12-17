@@ -1,6 +1,8 @@
 public class MultithreadingDemo {
 
-    public static void runAnalysis() {
+    public static void runAnalysis(
+            RecruitmentManager recruitmentManager,
+            InterviewManager interviewManager) {
 
         // Thread 1: Recruitment Analysis
         Thread t1 = new Thread(new Runnable() {
@@ -13,7 +15,7 @@ public class MultithreadingDemo {
                         new RecruitmentPatternAnalyzer();
 
                 analyzer.displayRecruitmentPatterns(
-                        new RecruitmentManager().getAllDrives()
+                        recruitmentManager.getAllDrives()
                 );
             }
         });
@@ -29,19 +31,23 @@ public class MultithreadingDemo {
                         new InterviewPerformanceAnalyzer();
 
                 analyzer.displayPerformance(
-                        new InterviewManager().getAllExperiences()
+                        interviewManager.getAllExperiences()
                 );
             }
         });
 
+        // Start both threads
         t1.start();
         t2.start();
 
+        // Wait for both threads
         try {
+
             t1.join();
             t2.join();
 
         } catch (InterruptedException e) {
+
             System.out.println(e.getMessage());
         }
 
