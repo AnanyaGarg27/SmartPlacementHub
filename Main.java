@@ -1,5 +1,5 @@
-import java.util.ArrayList;
-import java.util.Scanner;
+
+import java.util.*;
 import java.sql.Connection;
 import java.sql.SQLException;
 
@@ -184,14 +184,11 @@ public class Main {
         StudentValidator validator = new StudentValidator();
 
         if (validator.validateStudent(student)) {
-    if (studentService.registerStudent(student)) {
-        System.out.println("Student registered successfully!");
-    } else {
-        System.out.println("Student registration failed!");
-    }
-} else {
-    System.out.println("Invalid student details!");
-}
+            studentService.registerStudent(student);
+            System.out.println("Student registered successfully!");
+        } else {
+            System.out.println("Invalid student details!");
+        }
     }
 
     // 2. View Students
@@ -410,13 +407,15 @@ public class Main {
     }
 
     // 11. Multithreaded Analysis
-    static void runMultithreadedAnalysis() {
+  static void runMultithreadedAnalysis() {
 
     System.out.println("\nStarting parallel analysis...");
 
-    MultithreadingDemo.runAnalysis();
+    MultithreadingDemo.runAnalysis(
+            recruitmentManager,
+            interviewManager
+    );
 
     System.out.println("Parallel analysis completed!");
-
 }
 }
